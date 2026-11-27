@@ -1,51 +1,35 @@
-# 🚀 AI Lead Triage & Dynamic State Migration Pipeline (n8n + JavaScript + Gemini)
+# 🚀 AI Lead Triage & State Migration Pipeline (n8n + JavaScript + Gemini)
 
-A production-grade lead management pipeline built in **n8n** using **custom JavaScript Code Nodes** and **Google Gemini AI**. 
+An n8n workflow that takes lead form submissions, checks them with custom JavaScript, scores them with Google Gemini, and keeps them organized in Google Sheets. If a returning lead's priority changes, the workflow moves their row to the correct tab. I built it to learn how to manage data and state in a workflow, not just add new rows.
 
-Unlike basic lead-capture scripts that only append new rows, this workflow handles complete **lead state management**: validating raw payloads, deduplicating returning leads, scoring intent with AI, and executing atomic tab-shifts across spreadsheet databases when lead priority updates.
+<img width="1229" height="491" alt="Workflow screenshot" src="https://github.com/user-attachments/assets/110366f5-a163-43ec-ae06-8df4539cbdea" />
 
-<img width="1229" height="491" alt="full" src="https://github.com/user-attachments/assets/110366f5-a163-43ec-ae06-8df4539cbdea" />
+## How It Works
+1. A custom HTML form sends the lead to an n8n webhook
+2. A JavaScript Code node validates the data, so bad submissions are stopped early
+3. The workflow checks the sheet tabs to see if this lead already exists
+4. If nothing has changed, it skips the AI step to save tokens
+5. Gemini scores the lead's intent from their project details and budget
+6. If the priority changed (`old_tab !== new_tab`), the row is deleted from the old tab and added to the new one
+7. Slack and Gmail send an alert and a follow-up based on the score
 
+## Built With
+n8n, JavaScript (Code nodes), Google Gemini, Google Sheets API, Slack, Gmail API, HTML form
 
----
+## What I Learned
+- Writing custom JavaScript inside n8n Code nodes
+- Validating and deduplicating data before spending API calls
+- Moving records between Google Sheets tabs when their status changes
+- Using an LLM to score leads and branching the workflow on the result
 
-## ⚙️ Key Technical Features
+## Setup
+```bash
+git clone https://github.com/Syeda-Fiza-Gilani/AI-Lead-Triage-Dynamic-State-Migration-Pipeline.git
+```
 
-* **Custom JavaScript Validation Engine:** Pre-screens inbound form payloads to prevent malformed data from touching downline services and wasting API budget.
-* **Token-Optimized Deduplication:** Performs multi-tab database checks for returning leads. Bypasses heavy processing if parameters haven't changed to optimize AI token consumption.
-* **AI Intent Scoring:** Analyzes project requirements and budget parameters using **Gemini AI** to assign dynamic priority tags.
-* **Atomic State Migration Engine:** Evaluates priority tab shifts (`old_tab !== new_tab`) in JavaScript code nodes, cleanly executing a delete-and-append migration without orphan records or schema breakage.
-* **Multi-Channel Delivery:** Triggers context-aware Slack team alerts and automated Gmail follow-ups based on real-time lead score.
+1. In n8n, go to **Workflows > Import from File** and select `main_workflow.json`
+2. Add credentials for Google Sheets, Gemini, Slack, and Gmail
+3. Set the webhook URL from n8n in the form at `assets/index.html`
+4. Submit a test lead and watch it move through the workflow
 
----
-
-## 🛠️ Stack & Technologies
-
-* **Workflow Orchestration:** [n8n](https://n8n.io/)
-* **Custom Code:** JavaScript (Node.js ES6+)
-* **AI Model:** Google Gemini API
-* **Database / Storage:** Google Sheets API
-* **Integrations:** Slack Webhooks, Gmail API
-* **Frontend:** Custom HTML5 / JavaScript Form
-
----
-
-## 📥 How to Import & Run
-
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/Syeda-Fiza-Gilani/AI-Lead-Triage-Dynamic-State-Migration-Pipeline.git
-   ```
-2. Open your **n8n** dashboard.
-3. Click **Workflows** -> **Import from File** and select `main_workflow.json`.
-4. Configure your credentials for:
-   * Google Sheets API
-   * Google Gemini API
-   * Slack OAuth / Webhook
-   * Gmail OAuth2
-5. Link your lead capture form (`assets/index.html`) to the n8n Webhook node URL.
-
----
-
-## 🔒 Security Note
-All sensitive API keys, webhook URLs, and personal test data have been removed from the exported `.json` file. Ensure you configure your own environment credentials upon import.
+*API keys, webhook URLs, and test data were removed from the exported workflow file.*
